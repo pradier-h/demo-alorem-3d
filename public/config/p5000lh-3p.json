@@ -54,9 +54,9 @@
       "title": "Afficheur rétroéclairé",
       "text": "Montant, volume et prix au litre, lisibles en plein soleil comme de nuit. L'afficheur suit la distribution en temps réel.",
       "specs": ["Écran LCD rétroéclairé LED", "Montant, volume, prix unitaire", "Dernière transaction mémorisée"],
-      "position": [-0.245, 1.6, 0.29],
+      "position": [0.2, 1.5, 0.29],
       "normal": [0, 0, 1],
-      "view": { "position": [-0.35, 1.62, 1.75], "target": [0.04, 1.48, 0.2] }
+      "view": { "position": [-0.22, 1.56, 1.3], "target": [0.02, 1.45, 0.22] }
     },
     {
       "id": "pistolets",

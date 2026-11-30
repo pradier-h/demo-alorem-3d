@@ -19,6 +19,7 @@ SOCLE_H = 0.07
 BAND_Z = (0.58, 0.76)
 CABINET_TOP = 0.9
 POCKET_Z = (0.9, 1.39)
+SCREEN = (-0.1485, 0.1505, 1.3555, 1.5345)
 NOZZLES = (1, 2, 3)
 
 
@@ -112,14 +113,20 @@ def new_mesh_object(name, bm, mats, parent=None):
     return obj
 
 
-def front_quad(name, x0, x1, z0, z1, y, mat, uv=False, parent=None):
+def front_quad(name, x0, x1, z0, z1, y, mat, uv=False, parent=None, radius=0.0):
+    steps = 6 if radius else 1
+    corners = ((x1 - radius, z0 + radius, -90), (x1 - radius, z1 - radius, 0), (x0 + radius, z1 - radius, 90), (x0 + radius, z0 + radius, 180))
+    outline = []
+    for cx, cz, start in corners:
+        for k in range(steps if radius else 1):
+            a = math.radians(start + 90 * k / (steps - 1 if radius else 1))
+            outline.append((cx + radius * math.cos(a), cz + radius * math.sin(a)))
     bm = bmesh.new()
-    vs = [bm.verts.new((x0, y, z0)), bm.verts.new((x1, y, z0)), bm.verts.new((x1, y, z1)), bm.verts.new((x0, y, z1))]
-    face = bm.faces.new(vs)
+    face = bm.faces.new([bm.verts.new((x, y, z)) for x, z in outline])
     if uv:
         layer = bm.loops.layers.uv.new("UVMap")
-        for loop, co in zip(face.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
-            loop[layer].uv = co
+        for loop in face.loops:
+            loop[layer].uv = ((loop.vert.co.x - x0) / (x1 - x0), (loop.vert.co.z - z0) / (z1 - z0))
     return new_mesh_object(name, bm, [mat], parent)
 
 
@@ -235,8 +242,7 @@ for n, anchor in hose_anchors.items():
     e["longueur"] = 1.7
 
 # --- Habillage : écran, étiquettes produit, logo, obturateurs, options ---
-box("Ecran_Cadre", (-0.228, 0.308), (FRONT_Y - 0.004, FRONT_Y + 0.002), (1.352, 1.668), "Ecran_Cadre", bevel=0.003)
-front_quad("Ecran_LCD", -0.21, 0.29, 1.37, 1.65, FRONT_Y - 0.0046, "Ecran_LCD", uv=True)
+front_quad("Ecran_LCD", *SCREEN, FRONT_Y - 0.0003, "Ecran_LCD", uv=True, radius=0.0095)
 for n in NOZZLES:
     a, b = pockets[n - 1]
     cx = (a + b) / 2

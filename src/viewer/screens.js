@@ -4,8 +4,16 @@ const FONT = 'Ubuntu, "Segoe UI", Roboto, Arial, sans-serif';
 const SEGMENTS = {
   0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg', '-': 'g', ' ': '',
 };
-const LCD_ON = '#0f231a';
-const LCD_OFF = 'rgba(15, 35, 26, 0.075)';
+const LCD_ON = '#e2f6e8';
+const LCD_OFF = 'rgba(226, 246, 232, 0.07)';
+const LCD_LABEL = 'rgba(226, 246, 232, 0.55)';
+const ROWS = [
+  { label: 'MONTANT', unit: '€', key: 'amount', decimals: 2, cells: 6, top: 167 },
+  { label: 'VOLUME', unit: 'L', key: 'volume', decimals: 2, cells: 6, top: 300 },
+  { label: 'PRIX', unit: '€/L', key: 'price', decimals: 3, cells: 4, top: 433 },
+];
+const ROW_HEIGHT = 80;
+const DIGITS_RIGHT = 772;
 
 function canvasTexture(width, height) {
   const canvas = document.createElement('canvas');
@@ -84,7 +92,7 @@ function drawNumber(ctx, value, decimals, cells, right, top, h) {
 
 export class LcdScreen {
   constructor() {
-    Object.assign(this, canvasTexture(1024, 576));
+    Object.assign(this, canvasTexture(1000, 600));
     this.state = { fuel: null, volume: 0, amount: 0, status: 'idle' };
     this.draw();
   }
@@ -97,60 +105,47 @@ export class LcdScreen {
   draw() {
     const { ctx, canvas } = this;
     const { width: W, height: H } = canvas;
-    const { fuel, volume, amount, status } = this.state;
+    const { fuel, status } = this.state;
+    const values = { ...this.state, price: fuel?.price ?? 0 };
     const bg = ctx.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, '#dcebdf');
-    bg.addColorStop(1, '#bfd5c6');
-    ctx.fillStyle = '#0a0c0b';
-    ctx.fillRect(0, 0, W, H);
-    roundRect(ctx, 10, 10, W - 20, H - 20, 26);
+    bg.addColorStop(0, '#111815');
+    bg.addColorStop(1, '#0a0e0c');
     ctx.fillStyle = bg;
-    ctx.fill();
+    ctx.fillRect(0, 0, W, H);
 
     ctx.textBaseline = 'middle';
     if (fuel) {
-      roundRect(ctx, 40, 30, 300, 66, 33);
+      roundRect(ctx, 40, 44, 250, 64, 32);
       ctx.fillStyle = fuel.color;
       ctx.fill();
       ctx.fillStyle = '#fff';
-      ctx.font = `700 38px ${FONT}`;
+      ctx.font = `700 34px ${FONT}`;
       ctx.textAlign = 'center';
-      ctx.fillText(fuel.label.toUpperCase(), 190, 64);
+      ctx.fillText(fuel.label.toUpperCase(), 165, 77);
     } else {
-      ctx.fillStyle = LCD_ON;
-      ctx.font = `700 40px ${FONT}`;
+      ctx.fillStyle = LCD_LABEL;
+      ctx.font = `700 34px ${FONT}`;
       ctx.textAlign = 'left';
-      ctx.fillText('ALOREM', 44, 64);
+      ctx.fillText('ALOREM', 44, 77);
     }
-    const statusText = { idle: 'DÉCROCHEZ UN PISTOLET', ready: 'PRÊT', dispensing: 'DISTRIBUTION', done: 'MERCI' }[status];
-    ctx.fillStyle = LCD_ON;
-    ctx.font = `700 30px ${FONT}`;
-    ctx.textAlign = 'right';
-    ctx.fillText(statusText, W - 44, 64);
     if (status === 'dispensing') {
       ctx.beginPath();
-      ctx.arc(W - 44 - ctx.measureText(statusText).width - 26, 64, 10, 0, Math.PI * 2);
-      ctx.fillStyle = '#c0392b';
+      ctx.arc(W - 64, 77, 13, 0, Math.PI * 2);
+      ctx.fillStyle = '#e8453c';
       ctx.fill();
     }
 
-    const rows = [
-      { label: 'MONTANT', unit: '€', value: amount, decimals: 2, cells: 6, top: 118, h: 160 },
-      { label: 'VOLUME', unit: 'L', value: volume, decimals: 2, cells: 6, top: 318, h: 104 },
-      { label: 'PRIX / L', unit: '€', value: fuel?.price ?? 0, decimals: 3, cells: 4, top: 458, h: 74 },
-    ];
-    for (const row of rows) {
+    for (const row of ROWS) {
+      const middle = row.top + ROW_HEIGHT / 2;
       ctx.textAlign = 'left';
-      ctx.fillStyle = LCD_ON;
+      ctx.fillStyle = LCD_LABEL;
       ctx.font = `700 30px ${FONT}`;
-      ctx.fillText(row.label, 44, row.top + 22);
-      ctx.font = `500 ${Math.round(row.h * 0.42)}px ${FONT}`;
-      ctx.fillText(row.unit, 44, row.top + row.h * 0.68);
-      drawNumber(ctx, row.value, row.decimals, row.cells, W - 70, row.top, row.h);
+      ctx.fillText(row.label, 44, middle);
+      ctx.fillStyle = LCD_ON;
+      ctx.font = `500 38px ${FONT}`;
+      ctx.fillText(row.unit, DIGITS_RIGHT + 34, middle + 6);
+      drawNumber(ctx, values[row.key], row.decimals, row.cells, DIGITS_RIGHT, row.top, ROW_HEIGHT);
     }
-    ctx.fillStyle = 'rgba(15, 35, 26, 0.25)';
-    ctx.fillRect(40, 300, W - 80, 3);
-    ctx.fillRect(40, 440, W - 80, 3);
     this.texture.needsUpdate = true;
   }
 }

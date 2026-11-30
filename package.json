@@ -6,6 +6,7 @@
   "description": "Démo visionneuse 3D produit Alorem (distributeur P5000 LH 3 pistolets)",
   "scripts": {
     "model": "node pipeline/build-model.mjs",
+    "model:cad": "node pipeline/build-model.mjs --cad",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview"

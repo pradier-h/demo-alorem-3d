@@ -255,6 +255,7 @@ export class App {
       ? `<button type="button" class="av-secondary" data-lift="${item.action.nozzle}">${icons.nozzle}<span>${escapeHtml(this.liftLabel(item.action))}</span></button>`
       : '';
     card.hidden = false;
+    this.emit('alorem-hotspot', { id });
     if (this.isNarrow) {
       this.togglePanel(false);
       this.stage.setInset(card.offsetHeight + 64);
@@ -277,7 +278,12 @@ export class App {
     if (!this.$('.av-card').hidden && this.isNarrow) this.stage.setInset(0);
     this.$('.av-card').hidden = true;
     this.hotspots.select(null);
+    if (this.current) this.emit('alorem-hotspot', { id: null });
     this.current = null;
+  }
+
+  hint(id) {
+    this.hotspots.hint(id);
   }
 
   get isNarrow() {

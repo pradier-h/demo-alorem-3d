@@ -35,8 +35,8 @@
           <alorem-viewer class="viewer" config="config/p5000lh-3p.json" poster="img/poster.webp"></alorem-viewer>
           <div class="views" role="group" aria-label="Raccourcis de la vue 3D">
             <button type="button" data-view="home">Vue d'ensemble</button>
-            <button type="button" data-select="afficheur">Afficheur</button>
-            <button type="button" data-select="pistolets">Pistolets</button>
+            <button type="button" data-hotspot="afficheur">Afficheur</button>
+            <button type="button" data-hotspot="pistolets">Pistolets</button>
             <button type="button" data-dims>Cotes</button>
             <button type="button" data-tour>▶ Visite guidée</button>
           </div>
@@ -50,9 +50,9 @@
             en pied de colonne.
           </p>
           <ul class="facts">
-            <li><b>1 à 3</b><span>pistolets</span></li>
-            <li><b>40 / 80</b><span>L/min</span></li>
-            <li><b>1 890 × 553 × 1 706</b><span>mm (L × P × H)</span></li>
+            <li><button type="button" data-configure><b>1 à 3</b><span>pistolets</span></button></li>
+            <li><button type="button" data-hotspot="pistolets"><b>40 / 80</b><span>L/min</span></button></li>
+            <li><button type="button" data-dims><b>1 890 × 553 × 1 706</b><span>mm (L × P × H)</span></button></li>
           </ul>
 
           <div class="config">
@@ -83,21 +83,24 @@
       <section class="details">
         <div>
           <h2>Équipements de série</h2>
+          <p class="hint-3d">Cliquez sur un équipement pour le voir en 3D.</p>
           <ul class="checks">
-            <li>Afficheur LCD rétroéclairé : montant, volume, prix unitaire</li>
-            <li>Pistolets automatiques à code couleur produit</li>
-            <li>Raccroche-pistolets à contact de fin de distribution</li>
-            <li>Étiquetage carburant EN 16942</li>
-            <li>Flexibles caoutchouc en pied de colonne</li>
+            <li><button type="button" class="link-3d" data-hotspot="afficheur">Afficheur LCD rétroéclairé : montant, volume, prix unitaire</button></li>
+            <li><button type="button" class="link-3d" data-hotspot="pistolets">Pistolets automatiques à code couleur produit</button></li>
+            <li><button type="button" class="link-3d" data-hotspot="raccroche">Raccroche-pistolets à contact de fin de distribution</button></li>
+            <li><button type="button" class="link-3d" data-hotspot="etiquetage">Étiquetage carburant EN 16942</button></li>
+            <li><button type="button" class="link-3d" data-hotspot="flexibles">Flexibles caoutchouc en pied de colonne</button></li>
+            <li><button type="button" class="link-3d" data-hotspot="hydraulique">Module hydraulique : pompes et mesureurs</button></li>
           </ul>
         </div>
         <div>
           <h2>Options disponibles</h2>
+          <p class="hint-3d">Ajoutez une option, elle apparaît sur le modèle.</p>
           <ul class="checks checks-plus">
-            <li>Gestion des consommations par badge</li>
-            <li>Arrêt d'urgence type coup de poing</li>
-            <li>Débit poids lourds 80 L/min</li>
-            <li>Coloris carrosserie et bandeau personnalisés</li>
+            <li><button type="button" class="link-3d option" data-option="lecteur" data-hotspot="lecteur" aria-pressed="false"><span>Gestion des consommations par badge</span><em></em></button></li>
+            <li><button type="button" class="link-3d option" data-option="arretUrgence" data-hotspot="arretUrgence" aria-pressed="false"><span>Arrêt d'urgence type coup de poing</span><em></em></button></li>
+            <li><button type="button" class="link-3d option" data-option="debit80" data-hotspot="pistolets" aria-pressed="false"><span>Débit poids lourds 80 L/min</span><em></em></button></li>
+            <li><button type="button" class="link-3d" data-configure>Coloris carrosserie et bandeau personnalisés</button></li>
           </ul>
         </div>
         <div class="specs">
@@ -105,11 +108,11 @@
           <table>
             <tbody>
               <tr><th>Référence</th><td>P5000LH-3P</td></tr>
-              <tr><th>Dimensions (L × P × H)</th><td>1 890 × 553 × 1 706 mm</td></tr>
-              <tr><th>Nombre de pistolets</th><td>1 à 3</td></tr>
+              <tr><th>Dimensions (L × P × H)</th><td><button type="button" class="link-3d" data-dims>1 890 × 553 × 1 706 mm</button></td></tr>
+              <tr><th>Nombre de pistolets</th><td><button type="button" class="link-3d" data-configure>1 à 3</button></td></tr>
               <tr><th>Débit par pistolet</th><td>40 L/min, 80 L/min en option</td></tr>
-              <tr><th>Pistolets</th><td>Automatiques PIUSI</td></tr>
-              <tr><th>Produits</th><td>Essences, gazole, superéthanol, AdBlue</td></tr>
+              <tr><th>Pistolets</th><td><button type="button" class="link-3d" data-hotspot="pistolets">Automatiques PIUSI</button></td></tr>
+              <tr><th>Produits</th><td><button type="button" class="link-3d" data-hotspot="etiquetage">Essences, gazole, superéthanol, AdBlue</button></td></tr>
             </tbody>
           </table>
         </div>

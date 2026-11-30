@@ -48,6 +48,10 @@ export class Hotspots {
     for (const pin of this.pins) pin.button.classList.toggle('is-active', pin.item.id === id);
   }
 
+  hint(id) {
+    for (const pin of this.pins) pin.button.classList.toggle('is-hint', pin.item.id === id);
+  }
+
   update() {
     const { camera, size } = this.stage;
     normalMatrix.getNormalMatrix(this.root.matrixWorld);

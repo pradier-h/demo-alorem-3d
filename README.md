@@ -37,9 +37,11 @@ Le script de départ pèse environ 6 Ko gzip. three.js (environ 190 Ko gzip) et 
 
 L'iframe relaie ses événements au parent par `postMessage` (`{ source: 'alorem-viewer', type, detail }`) et accepte des commandes `{ target: 'alorem-viewer', command: 'select' | 'tour' | 'configure' | 'dimensions' | 'panel', value }`. En production, filtrer l'origine des messages.
 
-**Événements** émis par `<alorem-viewer>` : `alorem-ready`, `alorem-config` (configuration courante + récapitulatif texte), `alorem-nozzle` (pistolet décroché / raccroché), `alorem-quote` (annulable : `preventDefault()` pour gérer soi-même la demande de devis, comme dans `fiche-produit.html`).
+**Événements** émis par `<alorem-viewer>` : `alorem-ready`, `alorem-config` (configuration courante + récapitulatif texte), `alorem-hotspot` (point clé ouvert ou fermé), `alorem-nozzle` (pistolet décroché / raccroché), `alorem-quote` (annulable : `preventDefault()` pour gérer soi-même la demande de devis, comme dans `fiche-produit.html`).
 
-**API** : `const app = await viewer.ready;` puis `app.select('afficheur')`, `app.startTour()`, `app.applyState({ nozzles: 2 })`, `app.toggleDims(true)`, `app.togglePanel(true)`, `app.summary()`.
+**API** : `const app = await viewer.ready;` puis `app.select('afficheur')`, `app.hint('afficheur')` (met une pastille en avant), `app.startTour()`, `app.applyState({ nozzles: 2 })`, `app.toggleDims(true)`, `app.togglePanel(true)`, `app.summary()`.
+
+**Fiche produit ↔ 3D** (`fiche-produit.html`, `src/pages/fiche.js`) : tout bouton de la page portant `data-hotspot`, `data-option`, `data-dims` ou `data-configure` pilote la 3D. Le survol met la pastille en avant. En retour, le point clé ouvert en 3D surligne la ligne correspondante, et la configuration met à jour le récapitulatif, les options et le formulaire de devis.
 
 **Thème** : variables CSS sur l'élément, par exemple `--av-accent`, `--av-font`, `--av-bg`.
 
@@ -50,16 +52,20 @@ Tout le contenu éditable est dans `public/config/p5000lh-3p.json` : produit, ca
 ## Préparer le modèle 3D
 
 ```bash
-npm run model      # Blender (sans interface) puis compression meshopt
+npm run model      # exporte pipeline/source/p5000lh-3p.blend en GLB compressé (public/models/)
+npm run model:cad  # régénère un .blend depuis l'export CAO, dans pipeline/build/
 ```
 
-`pipeline/blender_prepare.py` part de l'export CAO (`pipeline/source/`) et produit `public/models/p5000lh-3p.glb` :
+**La source du modèle est `pipeline/source/p5000lh-3p.blend`**. On peut le retoucher à la main dans Blender (topologie, limites des matériaux), puis lancer `npm run model`.
+
+`npm run model:cad` repart de l'export CAO brut (`pipeline/source/P5000LH-3P.glb`) avec `pipeline/blender_prepare.py`. À n'utiliser que pour une nouvelle version CAO : les retouches manuelles sont à refaire, puis on copie le résultat vers `pipeline/source/`. Le script fait :
 
 - soudure des faces CAO, lissage par angle, matériaux PBR par zone (tôle laquée, inox, bandeau, socle, joints) ;
 - pistolets regroupés avec un pivot au raccord du flexible, supports de pistolet, points d'ancrage des flexibles ;
 - flexibles CAO supprimés et recalculés en temps réel dans le viewer : forme de repos reprise du modèle CAO, tuyau rigide qui se dévide du pied de colonne quand on tire le pistolet ;
-- habillage : écran LCD, étiquettes carburant, logo vectoriel, obturateurs, options (lecteur de badge, arrêt d'urgence) ;
-- centrage sur l'emprise au sol ; un `.blend` de contrôle est écrit dans `pipeline/build/`.
+- écran posé exactement sur le pavé d'afficheur du modèle CAO (ses trois lignes remplacent les trois barres du dessin) ;
+- habillage : étiquettes carburant, logo vectoriel, obturateurs, options (lecteur de badge, arrêt d'urgence) ;
+- centrage sur l'emprise au sol.
 
 Chemin de Blender modifiable via la variable `BLENDER` (par défaut Blender 5.3).
 
@@ -77,7 +83,8 @@ Le reste est indicatif et à valider avec Alorem :
 - les coloris ;
 - les options ;
 - les caractéristiques des points clés ;
-- l'habillage visuel : bandeau, socle, écran, étiquettes, lecteur, arrêt d'urgence.
+- l'habillage visuel : bandeau, socle, étiquettes, lecteur, arrêt d'urgence ;
+- le contenu animé de l'afficheur. Sa taille et sa position viennent du modèle CAO.
 
 Une partie du vocabulaire reprend des fiches existantes du site Alorem, par exemple le mesureur 4 pistons et l'arrêt d'urgence coup de poing.
 

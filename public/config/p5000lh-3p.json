@@ -13,7 +13,7 @@
     "intro": { "position": [-4.8, 3.2, 6.5], "target": [0.05, 0.9, 0.05] },
     "dimensions": { "position": [3.0, 2.05, 4.2], "target": [0.0, 0.78, 0.05] }
   },
-  "hose": { "length": 1.25, "radius": 0.0135 },
+  "hose": { "maxLength": 2.1, "radius": 0.0142 },
   "flow": {
     "40": { "label": "40 L/min (véhicules légers)", "litresPerSecond": 0.667 },
     "80": { "label": "80 L/min (poids lourds)", "litresPerSecond": 1.333 }

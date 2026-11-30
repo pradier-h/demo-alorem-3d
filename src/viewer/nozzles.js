@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Hose } from './hose.js';
+import { Hose, restPath } from './hose.js';
 import { NOZZLES } from './product.js';
 
 const LIFT_TIME = 1.15;
@@ -31,7 +31,6 @@ export class Nozzles {
   constructor(stage, product, { hose, onChange }) {
     this.stage = stage;
     this.product = product;
-    this.hoseLength = hose.length;
     this.onChange = onChange;
     this.flowRate = 0.667;
     this.fuels = {};
@@ -39,11 +38,12 @@ export class Nozzles {
     this.dispense = { volume: 0, amount: 0, redraw: 0 };
     this.items = NOZZLES.map((i) => {
       const group = product.nodes[`Pistolet_${i}`];
+      const anchor = product.nodes[`Flexible_${i}_Depart`].position.clone();
       const item = {
         i,
         group,
-        anchor: product.nodes[`Flexible_${i}_Depart`].position.clone(),
-        hose: new Hose({ length: hose.length, radius: hose.radius, material: product.hoseMaterial, body: product.body }),
+        anchor,
+        hose: new Hose({ rest: restPath(anchor, group.position), maxLength: hose.maxLength, radius: hose.radius, material: product.hoseMaterial, body: product.body }),
         rest: { position: group.position.clone(), quaternion: group.quaternion.clone() },
         held: { position: new THREE.Vector3(), quaternion: HELD_ROTATION.clone() },
         box: localBox(group),
@@ -52,7 +52,6 @@ export class Nozzles {
       };
       product.root.add(item.hose.mesh);
       this.syncHose(item);
-      item.hose.settle();
       return item;
     });
     this.bindPointer();
@@ -60,7 +59,8 @@ export class Nozzles {
 
   syncHose(item) {
     endDir.copy(DOWN).applyQuaternion(item.group.quaternion);
-    item.hose.setEnds(item.anchor, START_DIR, item.group.position, endDir);
+    const blend = 1 - THREE.MathUtils.smoothstep(item.k, 0, 0.45);
+    item.hose.setEnds(item.anchor, START_DIR, item.group.position, endDir, blend);
   }
 
   setFuels(fuels) {
@@ -76,10 +76,7 @@ export class Nozzles {
     for (const item of this.items) {
       const on = item.i <= count;
       if (!on && item === this.active) this.place(item, 0);
-      if (on && !item.hose.mesh.visible) {
-        this.syncHose(item);
-        item.hose.settle(2);
-      }
+      if (on && !item.hose.mesh.visible) item.hose.reset();
       item.hose.mesh.visible = on;
     }
     this.stage.shadow.dirty = true;
@@ -262,7 +259,7 @@ export class Nozzles {
     position.y = THREE.MathUtils.clamp(position.y, 0.3, 1.6);
     position.z = Math.max(position.z, 0.55);
     position.x = THREE.MathUtils.clamp(position.x, -1.3, 1.7);
-    const reach = this.hoseLength * 0.88;
+    const reach = item.hose.reach * 0.95;
     const offset = v.subVectors(position, item.anchor);
     if (offset.length() > reach) position.copy(item.anchor).addScaledVector(offset.normalize(), reach);
     return position;

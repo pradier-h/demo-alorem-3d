@@ -57,7 +57,7 @@ npm run model      # Blender (sans interface) puis compression meshopt
 
 - soudure des faces CAO, lissage par angle, matériaux PBR par zone (tôle laquée, inox, bandeau, socle, joints) ;
 - pistolets regroupés avec un pivot au raccord du flexible, supports de pistolet, points d'ancrage des flexibles ;
-- flexibles CAO supprimés (recalculés en temps réel dans le viewer) ;
+- flexibles CAO supprimés et recalculés en temps réel dans le viewer : forme de repos reprise du modèle CAO, tuyau rigide qui se dévide du pied de colonne quand on tire le pistolet ;
 - habillage : écran LCD, étiquettes carburant, logo vectoriel, obturateurs, options (lecteur de badge, arrêt d'urgence) ;
 - centrage sur l'emprise au sol ; un `.blend` de contrôle est écrit dans `pipeline/build/`.
 

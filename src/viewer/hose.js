@@ -1,26 +1,78 @@
 import * as THREE from 'three';
 
-const POINTS = 38;
+const POINTS = 34;
 const RINGS = 140;
 const SIDES = 12;
 const SUBSTEP = 1 / 120;
-const ITERATIONS = 18;
+const ITERATIONS = 16;
 const GRAVITY = -9.81;
-const DAMPING = 0.982;
-const MIN_BEND = 1.82;
+const DAMPING = 0.95;
+const STIFFNESS = 0.09;
+const MIN_BEND = 1.9;
 const REST_EPSILON = 2e-5;
+const PAYOUT_SLACK = 1.25;
+const PAYOUT_SPEED = 1.6;
+const EXIT = 0.04;
+const BEND_RADIUS = 0.12;
+const BELOW_NOZZLE = 0.065;
 
 const tmp = new THREE.Vector3();
 const tmp2 = new THREE.Vector3();
 
+export function restPath(anchor, attach) {
+  const exit = anchor.clone();
+  exit.z += EXIT;
+  const path = [anchor.clone(), exit];
+  for (let i = 1; i <= 10; i++) {
+    const t = (i / 10) * (Math.PI / 2);
+    path.push(new THREE.Vector3(exit.x, exit.y + BEND_RADIUS * (1 - Math.cos(t)), exit.z + BEND_RADIUS * Math.sin(t)));
+  }
+  const bendEnd = path.at(-1).clone();
+  const belowNozzle = attach.clone();
+  belowNozzle.y -= BELOW_NOZZLE;
+  for (let i = 1; i <= 12; i++) path.push(bendEnd.clone().lerp(belowNozzle, i / 12));
+  path.push(attach.clone());
+  return path;
+}
+
+function pathLength(path) {
+  let length = 0;
+  for (let i = 1; i < path.length; i++) length += path[i].distanceTo(path[i - 1]);
+  return length;
+}
+
+function resample(path, count) {
+  const total = pathLength(path);
+  const out = [];
+  let segment = 1;
+  let walked = 0;
+  for (let k = 0; k < count; k++) {
+    const target = (k / (count - 1)) * total;
+    while (segment < path.length - 1 && walked + path[segment].distanceTo(path[segment - 1]) < target) {
+      walked += path[segment].distanceTo(path[segment - 1]);
+      segment++;
+    }
+    const length = path[segment].distanceTo(path[segment - 1]) || 1;
+    out.push(path[segment - 1].clone().lerp(path[segment], Math.min(1, (target - walked) / length)));
+  }
+  return out;
+}
+
 export class Hose {
-  constructor({ length, radius, material, body }) {
+  constructor({ rest, maxLength, radius, material, body }) {
     this.radius = radius;
-    this.segment = length / (POINTS - 1);
     this.body = body;
-    this.points = Array.from({ length: POINTS }, () => new THREE.Vector3());
-    this.previous = Array.from({ length: POINTS }, () => new THREE.Vector3());
+    this.rest = resample(rest, POINTS);
+    this.restLength = pathLength(rest);
+    this.restChord = rest[0].distanceTo(rest.at(-1));
+    this.maxLength = maxLength;
+    this.length = this.restLength;
+    this.targetLength = this.restLength;
+    this.points = this.rest.map((p) => p.clone());
+    this.previous = this.rest.map((p) => p.clone());
     this.ends = { start: new THREE.Vector3(), startDir: new THREE.Vector3(), end: new THREE.Vector3(), endDir: new THREE.Vector3() };
+    this.blend = 1;
+    this.atRest = false;
     this.curve = new THREE.CatmullRomCurve3(this.points, false, 'centripetal');
     this.accumulator = 0;
     this.calm = 0;
@@ -42,31 +94,44 @@ export class Hose {
     this.mesh.frustumCulled = false;
     this.mesh.name = 'Flexible';
     this.ring = { centers: Array.from({ length: RINGS + 1 }, () => new THREE.Vector3()), normal: new THREE.Vector3(), binormal: new THREE.Vector3(), tangent: new THREE.Vector3() };
+    this.reset();
   }
 
-  setEnds(start, startDir, end, endDir) {
+  get reach() {
+    return this.restChord + (this.maxLength - this.restLength) / PAYOUT_SLACK;
+  }
+
+  setEnds(start, startDir, end, endDir, blend) {
     this.ends.start.copy(start);
     this.ends.startDir.copy(startDir).normalize();
     this.ends.end.copy(end);
     this.ends.endDir.copy(endDir).normalize();
-    this.calm = 0;
+    this.blend = blend;
+    const extra = Math.max(0, start.distanceTo(end) - this.restChord) * PAYOUT_SLACK;
+    this.targetLength = THREE.MathUtils.clamp(this.restLength + extra, this.restLength, this.maxLength);
+    if (blend < 0.999) {
+      this.atRest = false;
+      this.calm = 0;
+    }
   }
 
-  settle(seconds = 4) {
-    const { start, startDir, end } = this.ends;
-    const forward = start.clone().addScaledVector(startDir, 0.35);
-    forward.y = this.radius;
-    for (let i = 0; i < POINTS; i++) {
-      const t = i / (POINTS - 1);
-      const p = t < 0.5 ? start.clone().lerp(forward, t * 2) : forward.clone().lerp(end, (t - 0.5) * 2);
+  reset() {
+    this.rest.forEach((p, i) => {
       this.points[i].copy(p);
       this.previous[i].copy(p);
-    }
-    for (let s = 0; s < seconds / SUBSTEP; s++) this.substep();
+    });
+    this.length = this.restLength;
+    this.atRest = true;
     this.rebuild();
   }
 
   update(dt) {
+    if (this.blend >= 0.999) {
+      if (!this.atRest) this.reset();
+      return false;
+    }
+    const step = PAYOUT_SPEED * dt;
+    this.length += THREE.MathUtils.clamp(this.targetLength - this.length, -step, step);
     this.accumulator = Math.min(this.accumulator + dt, 1 / 15);
     let motion = 0;
     while (this.accumulator >= SUBSTEP) {
@@ -79,7 +144,8 @@ export class Hose {
   }
 
   substep() {
-    const { points, previous, segment } = this;
+    const { points, previous } = this;
+    const segment = this.length / (POINTS - 1);
     const g = GRAVITY * SUBSTEP * SUBSTEP;
     let motion = 0;
     for (let i = 2; i < POINTS - 2; i++) {
@@ -97,9 +163,15 @@ export class Hose {
       points[POINTS - 1].copy(end);
       points[POINTS - 2].copy(end).addScaledVector(endDir, segment);
       for (let i = 0; i < POINTS - 1; i++) this.constrain(i, i + 1, segment, 1);
-      for (let i = 0; i < POINTS - 2; i++) this.constrain(i, i + 2, segment * MIN_BEND, 0.35, true);
+      for (let i = 0; i < POINTS - 2; i++) this.constrain(i, i + 2, segment * MIN_BEND, 0.6, true);
+      for (let i = 2; i < POINTS - 2; i++) {
+        tmp.addVectors(points[i - 1], points[i + 1]).multiplyScalar(0.5);
+        points[i].lerp(tmp, STIFFNESS);
+      }
       for (let i = 2; i < POINTS - 2; i++) this.collide(i);
     }
+    const pull = this.blend * this.blend * 0.3;
+    if (pull > 0) for (let i = 2; i < POINTS - 2; i++) points[i].lerp(this.rest[i], pull);
     return Math.sqrt(motion);
   }
 

@@ -5,7 +5,7 @@ class AloremViewer extends HTMLElement {
   connectedCallback() {
     if (!this.shadowRoot) {
       const shadow = this.attachShadow({ mode: 'open' });
-      shadow.innerHTML = `<style>${styles}</style>${template({ poster: this.getAttribute('poster'), title: this.hasAttribute('show-title') })}`;
+      shadow.innerHTML = `<style>${styles}</style>${template({ poster: this.getAttribute('poster'), title: this.hasAttribute('show-title'), configurator: !this.hasAttribute('no-configurator') })}`;
     }
     if (this.app || this.observer) return;
     if (this.getAttribute('loading') === 'eager') {

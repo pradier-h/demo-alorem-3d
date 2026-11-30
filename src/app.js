@@ -227,6 +227,7 @@ export class App {
 
   setTool(tool, pressed, icon, label) {
     const button = this.$(`[data-tool="${tool}"]`);
+    if (!button) return;
     button.setAttribute('aria-pressed', String(pressed));
     if (icon) button.querySelector('svg').outerHTML = icons[icon];
     if (label) {
@@ -256,12 +257,17 @@ export class App {
       : '';
     card.hidden = false;
     this.emit('alorem-hotspot', { id });
-    if (this.isNarrow) {
-      this.togglePanel(false);
-      this.stage.setInset(card.offsetHeight + 64);
-    }
+    if (this.isNarrow) this.togglePanel(false);
+    this.updateInset();
     if (this.dimensions.visible) this.toggleDims(false);
     return this.stage.flyTo(item.view);
+  }
+
+  view(name) {
+    const target = this.hotspotById[name]?.view ?? this.config.camera[name];
+    this.closeCard();
+    if (this.dimensions.visible) this.toggleDims(false);
+    return this.stage.flyTo(target);
   }
 
   liftLabel(action) {
@@ -275,11 +281,22 @@ export class App {
   }
 
   closeCard() {
-    if (!this.$('.av-card').hidden && this.isNarrow) this.stage.setInset(0);
     this.$('.av-card').hidden = true;
     this.hotspots.select(null);
     if (this.current) this.emit('alorem-hotspot', { id: null });
     this.current = null;
+    this.updateInset();
+  }
+
+  updateInset() {
+    const card = this.$('.av-card');
+    const panel = this.$('.av-panel');
+    if (this.isNarrow) {
+      const sheet = [card, panel].find((el) => !el.hidden);
+      this.stage.setInset({ bottom: sheet ? sheet.offsetHeight + 64 : 0 });
+    } else {
+      this.stage.setInset({ left: card.hidden ? 0 : card.offsetWidth + 16, right: panel.hidden ? 0 : panel.offsetWidth + 16 });
+    }
   }
 
   hint(id) {
@@ -309,12 +326,11 @@ export class App {
 
   togglePanel(on = this.$('.av-panel').hidden) {
     const panel = this.$('.av-panel');
-    const changed = panel.hidden === on;
+    if (panel.hidden !== on) return;
     panel.hidden = !on;
     this.setTool('config', on);
-    if (!this.isNarrow || !changed) return;
-    if (on) this.closeCard();
-    this.stage.setInset(on ? panel.offsetHeight + 64 : 0);
+    if (on && this.isNarrow) this.closeCard();
+    this.updateInset();
   }
 
   async startTour() {

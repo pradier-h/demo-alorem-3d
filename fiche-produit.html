@@ -32,7 +32,7 @@
 
       <div class="product">
         <section class="media" aria-label="Vue 3D du produit">
-          <alorem-viewer class="viewer" config="config/p5000lh-3p.json" poster="img/poster.webp"></alorem-viewer>
+          <alorem-viewer class="viewer" config="config/p5000lh-3p.json" poster="img/poster.webp" no-configurator></alorem-viewer>
           <div class="views" role="group" aria-label="Raccourcis de la vue 3D">
             <button type="button" data-view="home">Vue d'ensemble</button>
             <button type="button" data-hotspot="afficheur">Afficheur</button>
@@ -55,22 +55,19 @@
             <li><button type="button" data-dims><b>1 890 × 553 × 1 706</b><span>mm (L × P × H)</span></button></li>
           </ul>
 
-          <div class="config">
+          <section class="config" id="configurer" aria-labelledby="configurer-titre">
             <div class="config-head">
-              <h2>Votre configuration</h2>
-              <button type="button" class="link" data-configure>Modifier en 3D</button>
+              <h2 id="configurer-titre">Configurez votre distributeur</h2>
+              <span class="config-live">Aperçu 3D en direct</span>
             </div>
-            <dl class="config-list">
-              <div><dt>Pistolets</dt><dd data-summary="nozzles">–</dd></div>
-              <div><dt>Produits</dt><dd data-summary="fuels">–</dd></div>
-              <div><dt>Coloris</dt><dd data-summary="colors">–</dd></div>
-              <div><dt>Options</dt><dd data-summary="options">–</dd></div>
-            </dl>
-          </div>
+            <form class="configurator" aria-busy="true">
+              <p class="config-loading">Chargement du configurateur…</p>
+            </form>
+          </section>
 
           <div class="ctas">
-            <a class="btn btn-primary" href="#devis" data-quote>Demander un devis</a>
-            <button type="button" class="btn btn-ghost" data-configure>Configurer en 3D</button>
+            <a class="btn btn-primary" href="#devis">Demander un devis</a>
+            <button type="button" class="btn btn-ghost" data-tour>Visite guidée 3D</button>
           </div>
           <ul class="reassurance">
             <li>Conseil et devis personnalisés</li>

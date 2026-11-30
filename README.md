@@ -41,6 +41,8 @@ L'iframe relaie ses événements au parent par `postMessage` (`{ source: 'alorem
 
 **API** : `const app = await viewer.ready;` puis `app.select('afficheur')`, `app.hint('afficheur')` (met une pastille en avant), `app.startTour()`, `app.applyState({ nozzles: 2 })`, `app.toggleDims(true)`, `app.togglePanel(true)`, `app.summary()`.
 
+**Configurateur dans la page** : avec l'attribut `no-configurator` (ou `embed.html?configurateur=non`), le viewer n'affiche plus son panneau « Configurer ». C'est alors la page hôte qui configure, via `app.applyState()` et `app.view('pistolets' | 'home' | …)` pour orienter la caméra. La fiche produit de démo construit son configurateur dans la colonne d'infos à partir du même JSON. Sur tablette et mobile, le viewer reste collé en haut pendant qu'on configure.
+
 **Fiche produit ↔ 3D** (`fiche-produit.html`, `src/pages/fiche.js`) : tout bouton de la page portant `data-hotspot`, `data-option`, `data-dims` ou `data-configure` pilote la 3D. Le survol met la pastille en avant. En retour, le point clé ouvert en 3D surligne la ligne correspondante, et la configuration met à jour le récapitulatif, les options et le formulaire de devis.
 
 **Thème** : variables CSS sur l'élément, par exemple `--av-accent`, `--av-font`, `--av-bg`.

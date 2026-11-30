@@ -42,7 +42,7 @@ export class Stage {
     this.animations = new Set();
     this.renderHooks = new Set();
     this.frames = 0;
-    this.inset = 0;
+    this.inset = { left: 0, right: 0, bottom: 0 };
     this.idle = 0;
     this.autoRotateAllowed = true;
     this.timer = new THREE.Timer();
@@ -103,23 +103,27 @@ export class Stage {
     if (this.shadow.dirty) this.invalidate(1);
   }
 
-  setInset(bottom) {
-    const from = this.inset;
+  setInset({ left = 0, right = 0, bottom = 0 }) {
+    const from = { ...this.inset };
+    const to = { left, right, bottom };
     this.insetTween?.();
     let t = 0;
     this.insetTween = this.animate((dt) => {
       t = Math.min(1, t + dt / 0.6);
-      this.applyInset(from + (bottom - from) * easeInOut(t));
+      const k = easeInOut(t);
+      this.applyInset(Object.fromEntries(Object.keys(to).map((side) => [side, from[side] + (to[side] - from[side]) * k])));
       if (t < 1) return;
       this.insetTween = null;
       return false;
     });
   }
 
-  applyInset(bottom) {
-    this.inset = bottom;
+  applyInset(inset) {
+    this.inset = inset;
     const { width, height } = this.size;
-    if (bottom > 0.5) this.camera.setViewOffset(width, height, 0, bottom / 2, width, height);
+    const x = (inset.right - inset.left) / 2;
+    const y = inset.bottom / 2;
+    if (Math.abs(x) > 0.5 || y > 0.5) this.camera.setViewOffset(width, height, x, y, width, height);
     else this.camera.clearViewOffset();
   }
 

@@ -26,8 +26,10 @@
     <alorem-viewer config="config/p5000lh-3p.json" poster="img/poster.webp" loading="eager"></alorem-viewer>
     <script>
       const viewer = document.querySelector('alorem-viewer');
-      const product = new URLSearchParams(location.search).get('produit');
+      const params = new URLSearchParams(location.search);
+      const product = params.get('produit');
       if (product && /^[a-z0-9-]+$/.test(product)) viewer.setAttribute('config', `config/${product}.json`);
+      if (params.get('configurateur') === 'non') viewer.setAttribute('no-configurator', '');
       const embedded = window.parent !== window;
       for (const type of ['alorem-ready', 'alorem-config', 'alorem-quote', 'alorem-nozzle']) {
         viewer.addEventListener(type, (event) => {
@@ -36,7 +38,7 @@
           window.parent.postMessage({ source: 'alorem-viewer', type, detail: event.detail }, '*');
         });
       }
-      const commands = { select: 'select', tour: 'startTour', configure: 'applyState', dimensions: 'toggleDims', panel: 'togglePanel' };
+      const commands = { select: 'select', view: 'view', tour: 'startTour', configure: 'applyState', dimensions: 'toggleDims', panel: 'togglePanel' };
       window.addEventListener('message', async ({ data }) => {
         const method = data?.target === 'alorem-viewer' && commands[data.command];
         if (!method) return;

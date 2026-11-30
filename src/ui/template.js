@@ -20,7 +20,7 @@ export const icons = {
 const tool = (id, icon, label) =>
   `<button type="button" class="av-tool" data-tool="${id}" aria-label="${label}" title="${label}">${icons[icon]}<span>${label}</span></button>`;
 
-export function template({ poster, title }) {
+export function template({ poster, title, configurator }) {
   return `
 <div class="av" data-state="loading">
   <div class="av-stage"></div>
@@ -55,7 +55,7 @@ export function template({ poster, title }) {
     ${tool('tour', 'play', 'Visite guidée')}
     ${tool('points', 'points', 'Points clés')}
     ${tool('dims', 'ruler', 'Cotes')}
-    ${tool('config', 'sliders', 'Configurer')}
+    ${configurator ? tool('config', 'sliders', 'Configurer') : ''}
     ${tool('ar', 'ar', 'Voir chez moi')}
     ${tool('fullscreen', 'expand', 'Plein écran')}
     ${tool('reset', 'home', 'Recentrer')}

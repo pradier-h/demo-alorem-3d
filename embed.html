@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Vue 3D · Alorem</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet" />
+    <style>
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: transparent;
+      }
+      alorem-viewer {
+        position: fixed;
+        inset: 0;
+        aspect-ratio: auto;
+      }
+    </style>
+    <script type="module" src="/src/element.js"></script>
+  </head>
+  <body>
+    <alorem-viewer config="config/p5000lh-3p.json" poster="img/poster.webp" loading="eager"></alorem-viewer>
+    <script>
+      const viewer = document.querySelector('alorem-viewer');
+      const product = new URLSearchParams(location.search).get('produit');
+      if (product && /^[a-z0-9-]+$/.test(product)) viewer.setAttribute('config', `config/${product}.json`);
+      const embedded = window.parent !== window;
+      for (const type of ['alorem-ready', 'alorem-config', 'alorem-quote', 'alorem-nozzle']) {
+        viewer.addEventListener(type, (event) => {
+          if (!embedded) return;
+          if (type === 'alorem-quote') event.preventDefault();
+          window.parent.postMessage({ source: 'alorem-viewer', type, detail: event.detail }, '*');
+        });
+      }
+      const commands = { select: 'select', tour: 'startTour', configure: 'applyState', dimensions: 'toggleDims', panel: 'togglePanel' };
+      window.addEventListener('message', async ({ data }) => {
+        const method = data?.target === 'alorem-viewer' && commands[data.command];
+        if (!method) return;
+        await customElements.whenDefined('alorem-viewer');
+        const app = await viewer.ready;
+        app[method](data.value);
+      });
+    </script>
+  </body>
+</html>

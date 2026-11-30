@@ -1,0 +1,130 @@
+{
+  "demo": true,
+  "product": {
+    "name": "Distributeur P5000 LH",
+    "ref": "P5000LH-3P",
+    "tagline": "Distributeur multi-produits, 3 pistolets"
+  },
+  "model": "../models/p5000lh-3p.glb",
+  "dimensions": { "width": 1890, "depth": 553, "height": 1706 },
+  "camera": {
+    "fov": 30,
+    "home": { "position": [-2.0, 1.62, 4.5], "target": [0.05, 0.74, 0.1] },
+    "intro": { "position": [-4.8, 3.2, 6.5], "target": [0.05, 0.9, 0.05] },
+    "dimensions": { "position": [3.0, 2.05, 4.2], "target": [0.0, 0.78, 0.05] }
+  },
+  "hose": { "length": 1.25, "radius": 0.0135 },
+  "flow": {
+    "40": { "label": "40 L/min (véhicules légers)", "litresPerSecond": 0.667 },
+    "80": { "label": "80 L/min (poids lourds)", "litresPerSecond": 1.333 }
+  },
+  "fuels": [
+    { "id": "e10", "label": "SP95-E10", "code": "E10", "shape": "circle", "color": "#1f9d55", "price": 1.789 },
+    { "id": "e5", "label": "SP98-E5", "code": "E5", "shape": "circle", "color": "#0e6e3c", "price": 1.879 },
+    { "id": "b7", "label": "Gazole", "code": "B7", "shape": "square", "color": "#f2b600", "price": 1.659 },
+    { "id": "e85", "label": "Superéthanol", "code": "E85", "shape": "circle", "color": "#1aa3a3", "price": 0.849 },
+    { "id": "adblue", "label": "AdBlue", "code": "AdBlue", "shape": "badge", "color": "#1d6fd1", "price": 0.899 }
+  ],
+  "bodyColors": [
+    { "id": "blanc", "label": "Blanc", "hex": "#f2f2ef" },
+    { "id": "anthracite", "label": "Anthracite", "hex": "#3b3e43" },
+    { "id": "inox", "label": "Inox", "hex": "#d6d8da", "metal": true }
+  ],
+  "bandColors": [
+    { "id": "rouge", "label": "Rouge Alorem", "hex": "#ea2f2c" },
+    { "id": "bleu", "label": "Bleu", "hex": "#1d5fd1" },
+    { "id": "vert", "label": "Vert", "hex": "#1f9d55" },
+    { "id": "noir", "label": "Noir", "hex": "#1b1c1e" }
+  ],
+  "options": [
+    { "id": "lecteur", "label": "Gestion des consommations (lecteur de badge)" },
+    { "id": "arretUrgence", "label": "Arrêt d'urgence type coup de poing" },
+    { "id": "debit80", "label": "Débit poids lourds 80 L/min" }
+  ],
+  "defaults": {
+    "nozzles": 3,
+    "fuels": ["e10", "b7", "adblue"],
+    "body": "blanc",
+    "band": "rouge",
+    "options": { "lecteur": true, "arretUrgence": false, "debit80": false }
+  },
+  "hotspots": [
+    {
+      "id": "afficheur",
+      "title": "Afficheur rétroéclairé",
+      "text": "Montant, volume et prix au litre, lisibles en plein soleil comme de nuit. L'afficheur suit la distribution en temps réel.",
+      "specs": ["Écran LCD rétroéclairé LED", "Montant, volume, prix unitaire", "Dernière transaction mémorisée"],
+      "position": [-0.245, 1.6, 0.29],
+      "normal": [0, 0, 1],
+      "view": { "position": [-0.35, 1.62, 1.75], "target": [0.04, 1.48, 0.2] }
+    },
+    {
+      "id": "pistolets",
+      "title": "Pistolets automatiques",
+      "text": "Pistolets PIUSI à arrêt automatique en fin de remplissage. Essayez : décrochez-en un, la distribution démarre sur l'afficheur.",
+      "specs": ["Modèle CAO PIUSI F00603060", "Arrêt automatique", "Code couleur par produit"],
+      "position": [0.59, 1.12, 0.43],
+      "normal": [0, 0, 1],
+      "view": { "position": [1.0, 1.38, 2.35], "target": [0.58, 0.98, 0.5] },
+      "action": { "type": "lift", "nozzle": 1, "label": "Décrocher le pistolet" }
+    },
+    {
+      "id": "etiquetage",
+      "title": "Étiquetage carburant EN 16942",
+      "text": "Chaque produit porte son identifiant européen normalisé (E10, B7…) et son prix au litre, comme sur les pompes publiques.",
+      "specs": ["Identifiants EN 16942", "Prix au litre affiché", "Couleur assortie au pistolet"],
+      "position": [0.553, 1.585, 0.29],
+      "normal": [0, 0, 1],
+      "view": { "position": [0.3, 1.6, 1.45], "target": [0.71, 1.45, 0.25] }
+    },
+    {
+      "id": "flexibles",
+      "title": "Flexibles en partie basse",
+      "text": "Les flexibles sortent au pied du distributeur : rien ne pend au niveau de la tête, le pistolet reste facile à saisir.",
+      "specs": ["Caoutchouc renforcé antistatique", "Sortie en pied de colonne", "Longueur adaptée à l'îlot"],
+      "position": [0.78, 0.22, 0.52],
+      "normal": [0, 0, 1],
+      "view": { "position": [1.7, 0.75, 2.0], "target": [0.65, 0.35, 0.35] }
+    },
+    {
+      "id": "raccroche",
+      "title": "Raccroche-pistolet à contact",
+      "text": "Raccrocher le pistolet coupe la pompe et clôture la transaction. Le logement protège le bec des chocs.",
+      "specs": ["Contact de fin de distribution", "Logement encastré", "Protection du bec"],
+      "position": [0.864, 1.33, 0.3],
+      "normal": [0, 0, 1],
+      "minNozzles": 3,
+      "view": { "position": [1.45, 1.45, 1.4], "target": [0.82, 1.15, 0.28] }
+    },
+    {
+      "id": "hydraulique",
+      "title": "Module hydraulique",
+      "text": "Le caisson regroupe pompes et mesureurs. Façade démontable pour un accès maintenance direct.",
+      "specs": ["Groupe de pompage auto-amorçant à palettes", "Mesureur 4 pistons, précision 0,2 %", "Façade démontable"],
+      "position": [-0.3, 0.42, 0.29],
+      "normal": [0, 0, 1],
+      "view": { "position": [-1.25, 0.95, 2.6], "target": [-0.3, 0.5, 0.2] }
+    },
+    {
+      "id": "lecteur",
+      "title": "Gestion des consommations",
+      "text": "Le lecteur de badge identifie chauffeur et véhicule avant de servir. Les consommations sont exportables pour la facturation interne.",
+      "specs": ["Badge chauffeur ou véhicule", "Quotas par badge", "Export des consommations"],
+      "position": [0.409, 1.28, 0.32],
+      "normal": [0, 0, 1],
+      "requires": "lecteur",
+      "view": { "position": [0.05, 1.4, 1.35], "target": [0.41, 1.2, 0.28] }
+    },
+    {
+      "id": "arretUrgence",
+      "title": "Arrêt d'urgence",
+      "text": "Bouton coup de poing sur le flanc : il coupe immédiatement l'alimentation des pompes.",
+      "specs": ["Type coup de poing", "Coupure générale des pompes", "Réarmement par rotation"],
+      "position": [1.0, 1.52, 0.14],
+      "normal": [1, 0, 0],
+      "requires": "arretUrgence",
+      "view": { "position": [2.4, 1.6, 1.4], "target": [0.95, 1.4, 0.14] }
+    }
+  ],
+  "tour": ["afficheur", "pistolets", "etiquetage", "raccroche", "flexibles", "hydraulique", "lecteur", "arretUrgence"]
+}

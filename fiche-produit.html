@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Distributeur P5000 LH · Pompes et distributeurs · Alorem</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/pages/fiche.css" />
+    <script type="module" src="/src/element.js"></script>
+    <script type="module" src="/src/pages/fiche.js"></script>
+  </head>
+  <body>
+    <p class="demo-banner">Maquette de démonstration Axome · intégration de la vue 3D dans une fiche produit · contenus et prix indicatifs</p>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="logo" href="index.html" aria-label="Alorem"><img src="img/logo-alorem.svg" alt="Alorem" width="164" height="40" /></a>
+        <nav class="site-nav" aria-label="Catégories">
+          <a href="#">Cuves de transport</a>
+          <a href="#">Cuves de stockage</a>
+          <a href="#">Cuves AdBlue</a>
+          <a href="#" aria-current="page">Pompes et distributeurs</a>
+          <a href="#">Services</a>
+        </nav>
+        <a class="btn btn-primary btn-small" href="#devis">Demander un devis</a>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="#">Accueil</a><span>›</span><a href="#">Pompes et distributeurs</a><span>›</span>Distributeur P5000 LH</nav>
+
+      <div class="product">
+        <section class="media" aria-label="Vue 3D du produit">
+          <alorem-viewer class="viewer" config="config/p5000lh-3p.json" poster="img/poster.webp"></alorem-viewer>
+          <div class="views" role="group" aria-label="Raccourcis de la vue 3D">
+            <button type="button" data-view="home">Vue d'ensemble</button>
+            <button type="button" data-select="afficheur">Afficheur</button>
+            <button type="button" data-select="pistolets">Pistolets</button>
+            <button type="button" data-dims>Cotes</button>
+            <button type="button" data-tour>▶ Visite guidée</button>
+          </div>
+        </section>
+
+        <section class="info">
+          <p class="ref">Réf. P5000LH-3P</p>
+          <h1>Distributeur P5000 LH</h1>
+          <p class="lead">
+            Distributeur multi-produits jusqu'à 3 pistolets pour aire de distribution privée : afficheur rétroéclairé, pistolets automatiques et flexibles
+            en pied de colonne.
+          </p>
+          <ul class="facts">
+            <li><b>1 à 3</b><span>pistolets</span></li>
+            <li><b>40 / 80</b><span>L/min</span></li>
+            <li><b>1 890 × 553 × 1 706</b><span>mm (L × P × H)</span></li>
+          </ul>
+
+          <div class="config">
+            <div class="config-head">
+              <h2>Votre configuration</h2>
+              <button type="button" class="link" data-configure>Modifier en 3D</button>
+            </div>
+            <dl class="config-list">
+              <div><dt>Pistolets</dt><dd data-summary="nozzles">–</dd></div>
+              <div><dt>Produits</dt><dd data-summary="fuels">–</dd></div>
+              <div><dt>Coloris</dt><dd data-summary="colors">–</dd></div>
+              <div><dt>Options</dt><dd data-summary="options">–</dd></div>
+            </dl>
+          </div>
+
+          <div class="ctas">
+            <a class="btn btn-primary" href="#devis" data-quote>Demander un devis</a>
+            <button type="button" class="btn btn-ghost" data-configure>Configurer en 3D</button>
+          </div>
+          <ul class="reassurance">
+            <li>Conseil et devis personnalisés</li>
+            <li>Service après-vente Alorem</li>
+            <li>Contrôle métrologique MID</li>
+          </ul>
+        </section>
+      </div>
+
+      <section class="details">
+        <div>
+          <h2>Équipements de série</h2>
+          <ul class="checks">
+            <li>Afficheur LCD rétroéclairé : montant, volume, prix unitaire</li>
+            <li>Pistolets automatiques à code couleur produit</li>
+            <li>Raccroche-pistolets à contact de fin de distribution</li>
+            <li>Étiquetage carburant EN 16942</li>
+            <li>Flexibles caoutchouc en pied de colonne</li>
+          </ul>
+        </div>
+        <div>
+          <h2>Options disponibles</h2>
+          <ul class="checks checks-plus">
+            <li>Gestion des consommations par badge</li>
+            <li>Arrêt d'urgence type coup de poing</li>
+            <li>Débit poids lourds 80 L/min</li>
+            <li>Coloris carrosserie et bandeau personnalisés</li>
+          </ul>
+        </div>
+        <div class="specs">
+          <h2>Caractéristiques</h2>
+          <table>
+            <tbody>
+              <tr><th>Référence</th><td>P5000LH-3P</td></tr>
+              <tr><th>Dimensions (L × P × H)</th><td>1 890 × 553 × 1 706 mm</td></tr>
+              <tr><th>Nombre de pistolets</th><td>1 à 3</td></tr>
+              <tr><th>Débit par pistolet</th><td>40 L/min, 80 L/min en option</td></tr>
+              <tr><th>Pistolets</th><td>Automatiques PIUSI</td></tr>
+              <tr><th>Produits</th><td>Essences, gazole, superéthanol, AdBlue</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="quote" id="devis">
+        <div class="quote-intro">
+          <h2>Demande de devis</h2>
+          <p>La configuration choisie dans la vue 3D est jointe automatiquement à votre demande.</p>
+        </div>
+        <form class="quote-form">
+          <label>Nom<input name="nom" autocomplete="name" required /></label>
+          <label>Société<input name="societe" autocomplete="organization" /></label>
+          <label>E-mail<input name="email" type="email" autocomplete="email" required /></label>
+          <label>Téléphone<input name="tel" type="tel" autocomplete="tel" /></label>
+          <label class="full">Votre configuration<textarea name="configuration" rows="5" readonly></textarea></label>
+          <label class="full">Message<textarea name="message" rows="3" placeholder="Usage, nombre de véhicules, délai souhaité…"></textarea></label>
+          <button type="submit" class="btn btn-primary">Envoyer la demande</button>
+          <p class="form-note" role="status"></p>
+        </form>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <img src="img/logo-alorem.svg" alt="Alorem" width="130" height="32" />
+        <p>Maquette réalisée par Axome pour présenter la vue 3D. Les textes, options et prix affichés sont indicatifs.</p>
+      </div>
+    </footer>
+  </body>
+</html>

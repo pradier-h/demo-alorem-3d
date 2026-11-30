@@ -1,0 +1,24 @@
+{
+  "name": "demo-alorem-3d",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Démo visionneuse 3D produit Alorem (distributeur P5000 LH 3 pistolets)",
+  "scripts": {
+    "model": "node pipeline/build-model.mjs",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "qrcode-generator": "^2.0.4",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "meshoptimizer": "^1.3.0",
+    "vite": "^8.4.0"
+  }
+}
